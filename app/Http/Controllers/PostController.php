@@ -5,6 +5,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use App\Models\Category;
 
 class PostController extends Controller
 {
@@ -27,9 +28,11 @@ class PostController extends Controller
         ]);
     }
 
-    public function create(): View
+       public function create(): View
     {
-        return view('posts.create');
+        return view('posts.create', [
+            'categories' => Category::orderBy('name')->get(),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -68,11 +71,13 @@ class PostController extends Controller
         return view('posts.show', compact('post'));
     }
 
-    public function edit(Post $post): View
+       public function edit(Post $post): View
     {
-        return view('posts.edit', compact('post'));
+        return view('posts.edit', [
+            'post' => $post,
+            'categories' => Category::orderBy('name')->get(),
+        ]);
     }
-
     public function update(
         Request $request,
         Post $post
@@ -89,6 +94,7 @@ class PostController extends Controller
             ],
             'body' => ['required', 'string', 'min:30'],
             'is_published' => ['nullable', 'boolean'],
+            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
         ]);
 
         $validated['is_published'] =
