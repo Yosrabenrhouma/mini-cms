@@ -5,15 +5,14 @@ use Illuminate\View\View;
 
 class PageController extends Controller
 {
- public function home(): View
+public function home()
 {
-    return view('home', [
-                    'latestPosts' => Post::published()
-                ->with('user', 'category', 'tags')
-                ->latest('published_at')
-                ->take(3)
-                ->get(),
-    ]);
+    $posts = Post::published()
+        ->latest('published_at')
+        ->take(3)
+        ->get();
+
+    return view('home', compact('posts'));
 }
 
     public function about(): View
