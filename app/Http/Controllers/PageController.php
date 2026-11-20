@@ -1,19 +1,25 @@
 <?php
 namespace App\Http\Controllers;
+use App\Models\Category;
 use App\Models\Post;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
 
 class PageController extends Controller
 {
-public function home()
-{
-    $posts = Post::published()
-        ->latest('published_at')
-        ->take(3)
-        ->get();
-
-    return view('home', compact('posts'));
-}
+    public function home(): View
+    {
+        return view('home', [
+            'latestPosts' => Post::published()
+                ->with('user', 'category', 'tags')
+                ->latest('published_at')
+                ->take(3)
+                ->get(),
+            'categories' => Category::withCount(['posts' => fn (Builder $query) => $query->published()])
+                ->orderBy('name')
+                ->get(),
+        ]);
+    }
 
     public function about(): View
     {
