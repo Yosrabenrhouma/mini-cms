@@ -1,12 +1,13 @@
 <?php
 namespace App\Http\Controllers;
 use App\Models\Post;
+use App\Models\Tag;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use App\Models\Category;
-
 class PostController extends Controller
 {
     public function index(): View
@@ -32,6 +33,7 @@ class PostController extends Controller
     {
         return view('posts.create', [
             'categories' => Category::orderBy('name')->get(),
+            'tags' => Tag::orderBy('name')->get(),
         ]);
     }
 
@@ -49,6 +51,8 @@ class PostController extends Controller
             ],
             'body' => ['required', 'string', 'min:30'],
             'is_published' => ['nullable', 'boolean'],
+            'tags' => ['nullable', 'array'],
+            'tags.*' => ['integer', 'exists:tags,id'],
         ]);
 
         $validated['is_published'] =
@@ -57,7 +61,8 @@ class PostController extends Controller
         $validated['published_at'] =
             $validated['is_published'] ? now() : null;
 
-        Post::create($validated);
+        $post = Post::create(Arr::except($validated, ['tags']));
+        $post->tags()->sync($validated['tags'] ?? []);
 
         return redirect()
             ->route('posts.index')
@@ -71,11 +76,14 @@ class PostController extends Controller
         return view('posts.show', compact('post'));
     }
 
-       public function edit(Post $post): View
+        public function edit(Post $post): View
     {
+        $post->load('tags');
+
         return view('posts.edit', [
             'post' => $post,
             'categories' => Category::orderBy('name')->get(),
+            'tags' => Tag::orderBy('name')->get(),
         ]);
     }
     public function update(
@@ -95,6 +103,8 @@ class PostController extends Controller
             'body' => ['required', 'string', 'min:30'],
             'is_published' => ['nullable', 'boolean'],
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
+            'tags' => ['nullable', 'array'],
+            'tags.*' => ['integer', 'exists:tags,id'],
         ]);
 
         $validated['is_published'] =
@@ -105,7 +115,8 @@ class PostController extends Controller
                 ? ($post->published_at ?? now())
                 : null;
 
-        $post->update($validated);
+        $post->update(Arr::except($validated, ['tags']));
+        $post->tags()->sync($validated['tags'] ?? []);
 
         return redirect()
             ->route('posts.show', $post)
