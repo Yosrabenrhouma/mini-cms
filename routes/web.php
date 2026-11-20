@@ -20,5 +20,5 @@ Route::get('/test', function () {
 Route::get('/posts/archive/{year}', [PostController::class, 'archive'])
     ->whereNumber('year')
     ->name('posts.archive');
-
+Route::get('/posts/categorie/{category:slug}', [PostController::class, 'byCategory'])->name('posts.category');
 Route::resource('posts', PostController::class);
