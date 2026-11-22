@@ -6,8 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
 
 class PageController extends Controller
-{
-    public function home(): View
+{      public function home(): View
     {
         return view('home', [
             'latestPosts' => Post::published()
@@ -19,9 +18,7 @@ class PageController extends Controller
                 ->orderBy('name')
                 ->get(),
         ]);
-    }
-
-    public function about(): View
+    }    public function about(): View
     {
         return view('a-propos', [
             'auteur' => 'Yosra Ben Rhouma',
