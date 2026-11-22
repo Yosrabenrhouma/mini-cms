@@ -1,12 +1,15 @@
 <?php
+
 namespace App\Http\Controllers;
+
 use App\Models\Category;
 use App\Models\Post;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
 
 class PageController extends Controller
-{      public function home(): View
+{
+    public function home(): View
     {
         return view('home', [
             'latestPosts' => Post::published()
@@ -14,11 +17,15 @@ class PageController extends Controller
                 ->latest('published_at')
                 ->take(3)
                 ->get(),
-            'categories' => Category::withCount(['posts' => fn (Builder $query) => $query->published()])
+            'categories' => Category::withCount([
+                    'posts' => fn (Builder $query) => $query->published(),
+                ])
                 ->orderBy('name')
                 ->get(),
         ]);
-    }    public function about(): View
+    }
+
+    public function about(): View
     {
         return view('a-propos', [
             'auteur' => 'Yosra Ben Rhouma',
@@ -30,7 +37,7 @@ class PageController extends Controller
     {
         return view('heure', [
             'heure' => now()->format('H:i'),
-            'date' => now()->format('d/m/Y'),
+            'date'  => now()->format('d/m/Y'),
         ]);
     }
 }

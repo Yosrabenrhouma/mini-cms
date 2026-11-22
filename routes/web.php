@@ -1,16 +1,12 @@
 <?php
+
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PostController;
 use Illuminate\Support\Facades\Route;
 
-
-Route::get('/', [PageController::class, 'home']);
-
-Route::get('/a-propos', [PageController::class, 'about'])
-    ->name('about');
-
-Route::get('/heure', [PageController::class, 'time'])
-    ->name('time');
+Route::get('/', [PageController::class, 'home'])->name('home');
+Route::get('/a-propos', [PageController::class, 'about'])->name('about');
+Route::get('/heure', [PageController::class, 'time'])->name('time');
 
 // Route temporaire pour tester Laravel
 Route::get('/test', function () {
@@ -20,5 +16,8 @@ Route::get('/test', function () {
 Route::get('/posts/archive/{year}', [PostController::class, 'archive'])
     ->whereNumber('year')
     ->name('posts.archive');
-Route::get('/posts/categorie/{category:slug}', [PostController::class, 'byCategory'])->name('posts.category');
+
+Route::get('/posts/categorie/{category:slug}', [PostController::class, 'byCategory'])
+    ->name('posts.category');
+
 Route::resource('posts', PostController::class);
