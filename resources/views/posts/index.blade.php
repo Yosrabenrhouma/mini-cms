@@ -1,3 +1,4 @@
+
 <x-layout>
     <x-slot:title>{{ $heading }} - Mini-CMS</x-slot:title>
 

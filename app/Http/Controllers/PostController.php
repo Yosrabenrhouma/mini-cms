@@ -58,7 +58,9 @@ class PostController extends Controller
         $post = Post::create(Arr::except($validated, ['tags']));
         $post->tags()->sync($validated['tags'] ?? []);
 
-        return redirect()->route('posts.show', $post)->with('success', 'Article créé.');    }
+        return redirect()
+    ->route('posts.show', $post)
+    ->with('success', 'Article créé.');   }
            public function show(Post $post): View
     {
         $post->load('user', 'category', 'tags');

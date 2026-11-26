@@ -1,5 +1,9 @@
+
 <x-layout>
     <x-slot:title>{{ $post->title }} - Mini-CMS</x-slot:title>
+    <div class="mt-6">
+    {!! nl2br(e($post->body)) !!}
+</div>
 
     <article class="max-w-2xl">
         <a href="{{ route('posts.index') }}" class="text-sm text-indigo-600 hover:underline">Retour aux articles</a>
