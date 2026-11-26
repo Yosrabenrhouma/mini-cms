@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use App\Models\Category;
+use App\Http\Requests\StorePostRequest;
 class PostController extends Controller
 {
     public function index(): View
@@ -48,39 +49,19 @@ class PostController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+       public function store(StorePostRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'excerpt' => ['nullable', 'string', 'max:255'],
-            'slug' => [
-                'required',
-                'string',
-                'max:255',
-                'regex:/^[a-z0-9-]+$/',
-                'unique:posts,slug',
-            ],
-            'body' => ['required', 'string', 'min:30'],
-            'is_published' => ['nullable', 'boolean'],
-            'tags' => ['nullable', 'array'],
-            'tags.*' => ['integer', 'exists:tags,id'],
-        ]);
+        $validated = $request->validated();
 
-        $validated['is_published'] =
-            $request->boolean('is_published');
-
-        $validated['published_at'] =
-            $validated['is_published'] ? now() : null;
+        $validated['is_published'] = $request->boolean('is_published');
+        $validated['published_at'] = $validated['is_published'] ? now() : null;
 
         $post = Post::create(Arr::except($validated, ['tags']));
         $post->tags()->sync($validated['tags'] ?? []);
 
-        return redirect()
-            ->route('posts.index')
-            ->with('success', 'Article ajouté avec succès !');
+        return redirect()->route('posts.show', $post);
     }
-
-       public function show(Post $post): View
+           public function show(Post $post): View
     {
         $post->load('user', 'category', 'tags');
 
