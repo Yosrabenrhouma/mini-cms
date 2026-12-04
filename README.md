@@ -96,3 +96,20 @@ The Laravel framework is open-sourced software licensed under the [MIT license](
 ![Barre de navigation d'un utilisateur connecté, avec le message « Vous êtes connecté. »](screenshots/s11-connexion.png)
 
 ![Page 403 quand un auteur ouvre la modification de l'article d'un autre auteur](screenshots/s11-interdit.png)
+
+## Comparaison avec le starter kit Livewire
+
+| Critère | Mini-CMS (authentification manuelle) | Starter kit Livewire |
+|---|---|---|
+| Routes d'authentification | Déclarées dans `routes/web.php` : groupe `guest` (`/inscription`, `/connexion`) et route `logout` protégée par `auth`. | Enregistrées par Fortify depuis son paquet ; elles sont absentes de `routes/web.php`. |
+| Inscription | `app/Http/Controllers/Auth/RegisterController.php` et `resources/views/auth/register.blade.php`. | `app/Actions/Fortify/CreateNewUser.php` (`Validator::make` puis `User::create`) et `resources/views/pages/auth/register.blade.php`. |
+| Connexion | `Auth\LoginController::store` avec `Auth::attempt`, `session()->regenerate()` et `resources/views/auth/login.blade.php`. | Contrôleur de Fortify et `resources/views/pages/auth/login.blade.php`. |
+| Déconnexion | `Auth\LoginController::destroy` avec `logout()`, `invalidate()` et `regenerateToken()`. | Route `logout` de Fortify ; les mêmes trois opérations dans `app/Livewire/Actions/Logout.php`. |
+| Limitation des tentatives | Aucune. | 5 tentatives par minute par e-mail et adresse IP dans `app/Providers/FortifyServiceProvider.php`. |
+| Mot de passe oublié | Absent. | `Features::resetPasswords()` dans `config/fortify.php`. |
+| Vérification de l'e-mail | Absente. | `Features::emailVerification()`, `MustVerifyEmail` sur `User` et middleware `verified` sur `/dashboard`. |
+| Double authentification | Absente. | `Features::twoFactorAuthentication()` et `Features::passkeys()`. |
+| Rôles et autorisations | Colonne `role`, Gates `manage-categories` et `manage-tags`, `App\Policies\PostPolicy` et middleware `App\Http\Middleware\EnsureUserIsAdmin`. | Aucun rôle fourni : rôles, Gates, Policies et middleware sont à écrire soi-même. |
+| Tests | `AuthTest`, `AuthorizationTest`, `AdminAccessTest` et `PostVisibilityTest`. | 10 fichiers dans `tests/Feature` (Auth, Settings, Dashboard). |
+
+Ce que je garderais du kit dans un vrai projet : je garderais la limitation des tentatives, la réinitialisation du mot de passe et la vérification de l'e-mail, qui sont les principaux manques de sécurité de Mini-CMS face au force brute. Je garderais aussi ses écrans Livewire/Flux prêts à l'emploi, tout en réécrivant les rôles et autorisations comme dans Mini-CMS, car le starter kit ne les fournit pas.
