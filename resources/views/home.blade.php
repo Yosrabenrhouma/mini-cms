@@ -6,6 +6,10 @@
     <title>Mini CMS</title>
 </head>
 <body>
+    @if (session('success'))
+        <p role="status">{{ session('success') }}</p>
+    @endif
+
     <h1>Bienvenue sur Mini CMS</h1>
 
     <nav>
